@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For You ♡</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0; min-height:100vh; display:flex; justify-content:center; align-items:center;
+  font-family:Arial,Helvetica,sans-serif; color:#8d2856;
+  background:radial-gradient(circle at 50% 20%,#fff 0,#ffeef7 38%,#ffd7e8 100%);
+  overflow:hidden;
+}
+body:before{
+  content:""; position:fixed; inset:-30px; pointer-events:none;
+  background:radial-gradient(circle at 20% 30%,rgba(255,170,205,.35),transparent 28%),
+             radial-gradient(circle at 80% 70%,rgba(255,190,220,.35),transparent 30%);
+  filter:blur(25px);
+}
+.phone{
+  width:min(92vw,430px); height:min(92vh,850px); position:relative;
+  background:rgba(255,255,255,.62); border:1px solid rgba(255,255,255,.9);
+  border-radius:28px; box-shadow:0 18px 60px rgba(150,60,100,.18);
+  overflow:hidden; display:flex; flex-direction:column;
+}
+.screen{display:none; height:100%; padding:30px 22px; overflow:auto; animation:fade .45s ease}
+.screen.active{display:flex; flex-direction:column; justify-content:center}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+h1{font-size:34px;margin:0 0 8px;font-weight:800;color:#c32d69}
+h2{font-size:24px;margin:0 0 8px;color:#b82b62}
+p{line-height:1.5;margin:8px 0}
+.sub{font-size:13px;color:#a05b7a}
+.card{
+  background:rgba(255,255,255,.76); border:1px solid #f2b8ce;
+  border-radius:16px; padding:18px; box-shadow:0 5px 18px rgba(160,50,100,.08);
+}
+.btn{
+  border:0; border-radius:999px; padding:13px 25px; margin-top:16px;
+  background:#d93272; color:white; font-size:15px; font-weight:700; cursor:pointer;
+  box-shadow:0 8px 18px rgba(217,50,114,.23); transition:.2s;
+}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.04)}
+.btn.secondary{background:#fff;color:#c32d69;border:1px solid #e89fbe}
+.center{text-align:center}
+.heart{font-size:46px;margin-bottom:8px;animation:pulse 1.5s infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+
+/* memory game */
+.game-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:18px 0}
+.tile{
+  aspect-ratio:1; border:1px solid #e59ab9; border-radius:10px; cursor:pointer;
+  background:#e9548a;color:white;font-size:20px;font-weight:bold;
+}
+.tile.revealed,.tile.matched{background:#fff;color:#c32d69}
+.tile.matched{opacity:.72;cursor:default}
+.message{min-height:20px;font-size:13px;text-align:center;font-weight:700}
+.progress{font-size:12px;color:#a85b79;text-align:center}
+
+/* reasons */
+.reasons{display:grid;gap:10px;margin-top:14px}
+.reason{
+  padding:13px 15px;border:1px solid #e6a8c0;border-radius:12px;
+  background:#fff8fb;text-align:left;cursor:pointer;transition:.2s;
+}
+.reason:hover{transform:translateX(3px)}
+.reason b{display:block;color:#c12e67;font-size:13px;margin-bottom:3px}
+.reason span{font-size:12px;color:#8d6073}
+
+/* letter */
+.letter{font-family:Georgia,serif;text-align:left;line-height:1.65;color:#70465a}
+.signature{margin-top:18px;text-align:right;color:#c32d69;font-weight:bold}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;width:8px;height:12px;background:#e9518a;animation:fall 2.8s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:0}}
+.back{position:absolute;top:16px;left:18px;background:none;border:0;color:#a04d70;font-size:22px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <section id="home" class="screen active center">
+    <div class="heart">♡</div>
+    <h1>Hello Chelle!</h1>
+    <p><b>I made this just for you!</b></p>
+    <p class="sub">Play a little game to unlock your surprise ♡</p>
+    <button class="btn" onclick="show('game')">Start Game →</button>
+  </section>
+
+  <section id="game" class="screen">
+    <button class="back" onclick="show('home')">‹</button>
+    <div class="center">
+      <h2>Find the Passcode ♡</h2>
+      <p class="sub">Complete the game to unlock the secret passcode.</p>
+    </div>
+
+    <div class="card center" style="margin-top:15px">
+      <p><b>Match all the pairs</b></p>
+      <p class="sub">Every pair you find reveals one digit of the passcode.</p>
+    </div>
+
+    <div id="grid" class="game-grid"></div>
+
+    <div id="codeDisplay" class="center" style="font-size:25px;letter-spacing:8px;margin:5px 0">
+      • • • •
+    </div>
+    <div id="gameMsg" class="message">0 / 4 pairs found</div>
+
+    <div id="unlockBox" class="card center" style="display:none;margin-top:14px">
+      <div style="font-size:13px;color:#a05b79">PASSCODE UNLOCKED</div>
+      <div id="secretCode" style="font-size:32px;font-weight:800;letter-spacing:7px;color:#c32d69;margin:7px 0">
+        0831
+      </div>
+      <p class="sub">You completed the game! ♡</p>
+      <button class="btn" onclick="show('reasons')">Enter →</button>
+    </div>
+  </section>
+
+  <section id="reasons" class="screen">
+    <button class="back" onclick="show('game')">‹</button>
+    <div class="center">
+      <h2>Reasons Why I Love You</h2>
+      <p class="sub">Tap each heart to reveal a little reason.</p>
+    </div>
+    <div class="reasons">
+      <div class="reason" onclick="reason(this)"><b>♡ Your Dedication</b><span>Tap to reveal...</span></div>
+      <div class="reason" onclick="reason(this)"><b>♡ Your Tenderness</b><span>Tap to reveal...</span></div>
+      <div class="reason" onclick="reason(this)"><b>♡ Your Humor</b><span>Tap to reveal...</span></div>
+      <div class="reason" onclick="reason(this)"><b>♡ Your Beauty</b><span>Tap to reveal...</span></div>
+      <div class="reason" onclick="reason(this)"><b>♡ Your Heart</b><span>Tap to reveal...</span></div>
+    </div>
+    <button class="btn" onclick="show('letter')">Read My Letter →</button>
+  </section>
+
+  <section id="letter" class="screen">
+    <button class="back" onclick="show('reasons')">‹</button>
+    <div class="card letter">
+      <h2 class="center">Episode 03 - Things I Love About You</h2>
+
+      <p>Hello again Chelle,</p>
+
+      <p>Making this letter I'm bit teary eyed to reminisce each and every memories na napagsamahan at nagawa natin, kasi every ups and downs we are always beside each other and hindi umaalis hanggang hindi pa okay yung situation na isa't isa. Reminder, updates, random chat, congratulations, mga bagay na super special sakin kasi kahit may mga important things ka pa na ginagawa you always send those. Tho im not really vocal but I really love when you talk about that.</p>
+
+      <p>When it comes to advices, deep conversations, rants, ang galing mo doon na you will always comfort me and give advices when I myself can't even think straight, remember the time na nag rant ako sayo about sa mga so called "friends" ko and pinafeel mo saakin na mas important talaga yung self-respect ko kesa sa mga naging una kong naging friends na toxic and I really appreciate the effort you made para iparating mo sakin yung mga dapat kong gawin. Through the moments I can't feel and control myself, you are always there.</p>
+
+      <p><i>And I love that about you—how you offered your hands whenever I stumble.</i></p>
+
+      <p>I love your strength, how you keep fighting kahit hard times.</p>
+
+      <p>I love that every single time I go there we are always bounded by smiles and laughter.</p>
+
+      <p>I love your humor, because that is the one thing I can't forget about you because it makes our moments together memorable. How you make me laugh even if random man yan, and how you make some hard moments lighter. I really love because super comfortable natin sa isa't isa na kahit nonsense yung pinaguusapan natin is nagiging nakakatawa talaga siya.</p>
+
+      <p>I love your uniqueness because it's different from others. It is different when you still manage to fight even though life is not in your favor. It is different when you still give advices to people when you have your own problems and don't have someone to give you advices. It is different when you still manage to get along with your loved ones and smile for them knowing you have you silent fights. It is always different when you choose to be kind and soft when the world hasn't been kind to you lately. It is different when you care and love. It is different when you're still showing up and keeping and giving your best despite the things you carry. It is different when you always notice the slightest smallest detail about someone. It is different because you are sincere, thoughtful, caring, loyal, truthful, and loving. It is different when you make people feel welcomed, comfortable, and valued. That kind of uniqueness is something I genuinely love about you.</p>
+
+      <p>To be concise I really love your whole personality kasi when you are around it feels free, genuine, and kahit it's very small scene lang you make it very special and memorable.</p>
+
+      <p class="signature">ILOVEYOU!💗</p>
+    </div>
+
+    <button class="btn" onclick="openMusic()">♫ ABOUT YOU — THE 1975</button>
+  </section>
+
+  <section id="final" class="screen center">
+    <div class="heart">♥</div>
+    <h1>Surprise!</h1>
+    <div class="card">
+      <p><b>You found everything!</b></p>
+      <p>Thank you for playing my little game. I hope you smiled at least a little. ♡</p>
+      <p class="sub">This page was made especially for you.</p>
+    </div>
+    <button class="btn secondary" onclick="show('home')">Play Again</button>
+  </section>
+</div>
+<div class="confetti" id="confetti"></div>
+
+<script>
+function unlockPasscode(){
+  // The matching game itself is the passcode.
+  // The rest of the website cannot be opened until every pair is matched.
+  if(matched === symbols.length){
+    sessionStorage.setItem('gameUnlocked','yes');
+    show('reasons');
+  }
+}
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+/* Passcode memory game */
+const gamePairs=[
+  {symbol:'♥',digit:'2'},
+  {symbol:'★',digit:'0'},
+  {symbol:'◆',digit:'2'},
+  {symbol:'✦',digit:'6'}
+];
+let cards=[], first=null, lock=false, matched=0, revealedDigits=[];
+
+function buildGame(){
+  const arr=[...gamePairs,...gamePairs].sort(()=>Math.random()-.5);
+  const grid=document.getElementById('grid');
+  grid.innerHTML='';
+  cards=[];
+  arr.forEach((item)=>{
+    const b=document.createElement('button');
+    b.className='tile';
+    b.dataset.symbol=item.symbol;
+    b.dataset.digit=item.digit;
+    b.textContent='♡';
+    b.onclick=()=>flip(b);
+    grid.appendChild(b);
+    cards.push(b);
+  });
+}
+function updateCode(){
+  const slots=Array(4).fill('•');
+  revealedDigits.forEach((d,i)=>slots[i]=d);
+  document.getElementById('codeDisplay').textContent=slots.join(' ');
+}
+function flip(card){
+  if(lock||card.classList.contains('revealed')||card.classList.contains('matched'))return;
+
+  card.classList.add('revealed');
+  card.textContent=card.dataset.symbol;
+
+  if(!first){
+    first=card;
+    return;
+  }
+
+  const second=card;
+  lock=true;
+
+  if(first.dataset.symbol===second.dataset.symbol){
+    first.classList.add('matched');
+    second.classList.add('matched');
+
+    revealedDigits.push(first.dataset.digit);
+    matched++;
+    updateCode();
+
+    setTimeout(()=>{
+      first=null;
+      lock=false;
+      document.getElementById('gameMsg').textContent=matched+' / 4 pairs found';
+
+      if(matched===4){
+        document.getElementById('gameMsg').textContent='All pairs found! Your passcode is unlocked. ♡';
+        document.getElementById('unlockBox').style.display='block';
+      }
+    },250);
+  }else{
+    setTimeout(()=>{
+      first.classList.remove('revealed');
+      second.classList.remove('revealed');
+      first.textContent='♡';
+      second.textContent='♡';
+      first=null;
+      lock=false;
+    },700);
+  }
+}
+buildGame();
+
+// Keep the surprise locked on every fresh visit.
+sessionStorage.removeItem('gameUnlocked');
+
+const texts=[
+'You always give your best, even when things get difficult.',
+'You make people feel cared for and safe around you.',
+'You make me laugh even on the most random days.',
+'There is something genuinely special about the way you are.',
+'You have a kind heart, and that is something I treasure.'
+];
+let ri=0;
+function reason(el){
+  if(el.dataset.open)return;
+  el.dataset.open='1';
+  el.querySelector('span').textContent=texts[ri++ % texts.length];
+}
+
+function openMusic(){
+  window.open('https://www.youtube.com/watch?v=tGv7CUutzqU', '_blank', 'noopener,noreferrer');
+}
+
+function celebrate(){
+  show('final');
+  const c=document.getElementById('confetti');c.innerHTML='';
+  for(let i=0;i<55;i++){
+    const x=document.createElement('i');
+    x.style.left=Math.random()*100+'%';
+    x.style.top=(-Math.random()*30)+'%';
+    x.style.animationDelay=Math.random()*.7+'s';
+    x.style.transform='rotate('+Math.random()*360+'deg)';
+    c.appendChild(x);
+  }
+  setTimeout(()=>c.innerHTML='',3500);
+}
+</script>
+</body>
+</html>
